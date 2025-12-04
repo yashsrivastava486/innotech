@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Login • Innotech</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #0b2342, #0f3a6f);
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .login-box {
+        width: 350px;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #0b2342;
+    }
+    input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #c9d7e8;
+        font-size: 15px;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(90deg, #66a9ff, #63d1ff);
+        border: none;
+        border-radius: 8px;
+        color: #022637;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    .error {
+        color: red;
+        margin-top: 8px;
+        text-align: center;
+        font-size: 14px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+    <h2>User Login</h2>
+
+    <input type="text" id="email" placeholder="Enter Email">
+    <input type="password" id="password" placeholder="Enter Password">
+
+    <button onclick="userLogin()">Login</button>
+
+    <div id="errorMsg" class="error"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+
+    // 🔥 Your Firebase Project Details  
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "head-phones-6d931.firebaseapp.com",
+        databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "head-phones-6d931",
+        storageBucket: "head-phones-6d931.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function userLogin() {
+        const emailInput = document.getElementById("email").value.trim();
+        const passwordInput = document.getElementById("password").value.trim();
+        const errorMsg = document.getElementById("errorMsg");
+
+        errorMsg.textContent = "";
+
+        if (emailInput === "" || passwordInput === "") {
+            errorMsg.textContent = "Please fill all fields!";
+            return;
+        }
+
+        // 🔵 Fetch all users from database
+        db.ref("users").once("value").then(snapshot => {
+            let users = snapshot.val();
+            let found = false;
+
+            for (let id in users) {
+                let user = users[id];
+
+                if (user.email === emailInput && user.password === passwordInput) {
+                    found = true;
+
+                    alert("Login Successful!");
+                    window.location.href = "home1.html";
+                    break;
+                }
+            }
+
+            if (!found) {
+                errorMsg.textContent = "Incorrect Email or Password!";
+            }
+        });
+    }
+
+</script>
+
+</body>
+</html>

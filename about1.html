@@ -1,0 +1,198 @@
+<!doctype html> 
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>How it Works — Innotech AI Live Teacher</title>
+  <meta name="description" content="Innotech AI — 3D live-avatar teachers that speak, lip-sync, show emotions and mentor students 1:1. Personalized tech coaching and 24/7 English conversation practice to make students industry-ready.">
+  <meta name="author" content="Innotech">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b2342;
+      --accent1:#66a9ff;
+      --accent2:#63d1ff;
+      --muted:#6b7a89;
+      --card:#fff;
+      --soft:#f4f7ff;
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial,sans-serif;margin:0;color:#0b2b4a;background:linear-gradient(180deg,#f6f8fd 0%, #ffffff 60%);-webkit-font-smoothing:antialiased;line-height:1.5}
+    a{color:inherit;text-decoration:none}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 5%;background:linear-gradient(90deg,var(--bg) 0%, #0c1b33 100%);color:#fff;position:sticky;top:0;z-index:40}
+    .logo{font-weight:800;letter-spacing:1px}
+    nav{display:flex;gap:18px;align-items:center}
+    nav a{color:rgba(255,255,255,.92);font-weight:600;font-size:15px}
+    .cta-btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));border-radius:999px;padding:10px 14px;color:#022637;font-weight:700}
+
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:56px 5%;background:linear-gradient(180deg,#0f2b4f 0%, #0b2342 100%);color:#fff;min-height:420px}
+    .hero-left .eyebrow{font-size:13px;letter-spacing:2px;opacity:.9;margin-bottom:12px}
+    .hero h1{font-size:36px;margin:6px 0 12px;line-height:1.03;font-weight:800}
+    .hero p.lead{font-size:16px;color:rgba(235,249,255,.95);max-width:610px}
+    .hero .actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+    .hero .muted{color:rgba(235,249,255,.8);font-size:14px;margin-top:12px}
+
+    .hero-right{display:flex;gap:14px;flex-direction:column;align-items:center;justify-content:center}
+    .avatar-card{width:100%;max-width:520px;border-radius:16px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));box-shadow:0 20px 50px rgba(2,16,35,0.35);border:1px solid rgba(255,255,255,0.03)}
+    .avatar-media{width:100%;height:320px;border-radius:10px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:flex-start;padding:18px;color:#fff;font-weight:700}
+    .avatar-overlay{background:linear-gradient(180deg,transparent,rgba(2,20,40,.45));padding:8px;border-radius:10px}
+
+    .section{padding:48px 5%}
+    .kicker{font-weight:800;color:#0b2b4a;margin-bottom:8px}
+    .sub{color:var(--muted);max-width:920px;margin-bottom:18px}
+
+    .features{display:flex;gap:18px;flex-wrap:wrap}
+    .feature{flex:1;min-width:240px;background:var(--card);padding:22px;border-radius:12px;box-shadow:0 10px 30px rgba(11,43,74,0.06);border:1px solid #eef6ff}
+    .feature h4{margin-bottom:8px}
+    .feature p{color:var(--muted);font-size:14px}
+
+    footer{padding:28px 5%;text-align:center;color:#6b7a89;background:linear-gradient(180deg,#f7fbff,transparent)}
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;min-height:fit-content;padding:36px 6%}
+      .hero-right{order:-1}
+      .avatar-media{height:260px}
+    }
+    @media (max-width:520px){
+      .hero h1{font-size:24px}
+      .avatar-media{height:200px}
+      header{padding:14px 4%}
+      nav{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">INNOTECH</div>
+  <nav>
+    <a href="home1.html">Home</a>
+    <a href="roadmap.html" aria-current="page">How it works</a>
+    <a href="about1.html">Road Map</a>
+    <a href="home1.html">Founders</a>
+    <a href="adminPanel.html" class="cta-btn">Dashboard Login</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-left">
+      <div class="eyebrow">THE NEXT-GEN EDUCATION</div>
+      <h1>3D Live-Avatar AI Teachers — Talk, Teach, Mentor</h1>
+      <p class="lead">
+        Human-like AI teachers that speak naturally, lip-sync perfectly, show emotions, and interact like a real human mentor — all in real-time.
+      </p>
+
+      <div class="actions">
+        <a class="cta-btn" href="#demoForm">Request Demo</a>
+        <a style="padding:10px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,.12);color:#eaf6ff" href="#caps">Technical Capabilities</a>
+      </div>
+
+      <p class="muted">Available as a web and mobile SDK...</p>
+    </div>
+
+    <div class="hero-right">
+      <div class="avatar-card">
+        <div id="avatarPreview" class="avatar-media">
+          <div class="avatar-overlay">Live Avatar • Sample Preview</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:12px;color:#cfe9ff">
+          <div style="font-weight:700">Avatar Name</div>
+          <div style="font-size:13px;opacity:.9">24/7 • Multi-lingual • Real-time</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <img id="robotImage" 
+             alt="AI Robot Teacher" 
+             style="width:100%;max-width:520px;border-radius:10px;box-shadow:0 14px 40px rgba(2,16,35,0.18)">
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="margin-top:-20px;">
+    <h2 class="kicker">Our AI Teachers</h2>
+
+    <div class="features">
+      <div class="feature">
+        <h4>AI Tech Teacher (Java, Python, DSA, ML, Cloud)</h4>
+        <p>
+          A fully human-like 3D AI teacher who talks naturally, maintains eye-contact, does perfect lip-sync,
+          expresses emotions, and teaches complex technologies like Java, Python, Data Science,
+          ML, Cloud Computing, SQL & DSA — step by step.
+        </p>
+      </div>
+
+      <div class="feature">
+        <h4>AI English Communication Teacher (1:1 Personalized)</h4>
+        <p>
+          A real-time English-speaking AI mentor that talks to students like a human trainer.
+          It practices communication, fluency, pronunciation, confidence, interview speaking,
+          personality development — 24/7.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © <span id="yr"></span> Innotech • Bridging Industry & Institute • All rights reserved
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "head-phones-6d931.firebaseapp.com",
+    databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "head-phones-6d931",
+    storageBucket: "head-phones-6d931.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const avatarPreview = document.getElementById("avatarPreview");
+  const robotImage = document.getElementById("robotImage");
+
+  const defaultAvatar = "https://img.freepik.com/premium-photo/teacher-classroom-image-generated-ai_644690-12724.jpg";
+  const defaultRobot  = "https://img.freepik.com/premium-photo/ai-robot-teachers-future-classrooms-glimpse-into-educations-technological-advancement_330424-440.jpg?w=2000";
+
+  db.ref("images").once("value").then(snapshot => {
+    const data = snapshot.val() || {};
+
+    // Set avatar image
+    if (data.image1 && data.image1.photo) {
+      avatarPreview.style.backgroundImage = `url('${data.image1.photo}')`;
+    } else {
+      avatarPreview.style.backgroundImage = `url('${defaultAvatar}')`;
+    }
+
+    // Set robot image
+    if (data.image2 && data.image2.photo) {
+      robotImage.src = data.image2.photo;
+    } else {
+      robotImage.src = defaultRobot;
+    }
+
+  }).catch(err => {
+    console.error("Firebase fetch error:", err);
+    avatarPreview.style.backgroundImage = `url('${defaultAvatar}')`;
+    robotImage.src = defaultRobot;
+  });
+</script>
+
+</body>
+</html>

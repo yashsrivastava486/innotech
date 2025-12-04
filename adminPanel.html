@@ -1,0 +1,191 @@
+<!DOCTYPE html>   
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Innotech</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; }
+    header { background: #0c1b33; color: white; padding: 20px; text-align: center; }
+    h2 { margin-top: 0; }
+    .section { background: white; margin: 20px; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    input, textarea { width: 100%; margin: 5px 0 10px 0; padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; background: #0c1b33; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>Innotech Admin Panel</h2>
+
+  <!-- ⭐ NEW ROADMAP BUTTON ⭐ -->
+  <button onclick="window.location.href='roadmapadmin.html'">Roadmap</button>
+</header>
+
+<!-- ============================
+     CO-FOUNDERS SECTION
+============================ -->
+<div class="section" id="foundersSection">
+  <h3>Co-Founders</h3>
+  <div id="founderForms"></div>
+</div>
+
+<!-- ============================
+     PAGE IMAGES SECTION
+============================ -->
+<div class="section">
+  <h3>Upload Page Images</h3>
+
+  <h4>Image Name 1</h4>
+  <input type="text" id="imgName1" placeholder="Enter Image Name">
+
+  <h4>Image File 1</h4>
+  <input type="file" id="pageImage1" accept="image/*">
+
+  <br><br>
+
+  <h4>Image Name 2</h4>
+  <input type="text" id="imgName2" placeholder="Enter Image Name">
+
+  <h4>Image File 2</h4>
+  <input type="file" id="pageImage2" accept="image/*">
+
+  <br>
+  <button id="submitImagesBtn">Submit Images</button>
+</div>
+
+<!-- ============================
+     CUSTOMERS SECTION
+============================ -->
+<div class="section" id="customersSection">
+  <h3>All Customers</h3>
+  <button onclick="openCustomers()">View Customers</button>
+</div>
+
+<script>
+  // -------------------------------
+  // Firebase Configuration
+  // -------------------------------
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "head-phones-6d931.firebaseapp.com",
+    databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "head-phones-6d931",
+    storageBucket: "head-phones-6d931.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const storage = firebase.storage();
+
+  // -------------------------------
+  // Founder Section (Same)
+  // -------------------------------
+  const founders = [1, 2, 3];
+  const founderContainer = document.getElementById('founderForms');
+
+  founders.forEach(id => {
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <h4>Founder ${id}</h4>
+      <input type='text' id='name${id}' placeholder='Name'>
+      <input type='text' id='position${id}' placeholder='Position'>
+      <input type='text' id='qualification${id}' placeholder='Qualification'>
+      <textarea id='achievement${id}' placeholder='Achievements'></textarea>
+      <input type='file' id='photo${id}' accept='image/*'>
+      <button onclick='saveFounder(${id})'>Save Founder ${id}</button>
+      <hr>
+    `;
+    founderContainer.appendChild(div);
+  });
+
+  function saveFounder(id) {
+    const name = document.getElementById(`name${id}`).value.trim();
+    const position = document.getElementById(`position${id}`).value.trim();
+    const qualification = document.getElementById(`qualification${id}`).value.trim();
+    const achievement = document.getElementById(`achievement${id}`).value.trim();
+    const photoInput = document.getElementById(`photo${id}`);
+
+    if (photoInput.files.length > 0) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const photoData = e.target.result;
+        db.ref(`founders/founder${id}`).set({
+          name, position, qualification, achievement, photo: photoData
+        });
+        alert('Founder Data Saved!');
+      };
+      reader.readAsDataURL(photoInput.files[0]);
+    } else {
+      db.ref(`founders/founder${id}`).set({
+        name, position, qualification, achievement, photo: ""
+      });
+      alert('Founder Data Saved!');
+    }
+  }
+
+  // -------------------------------
+  // PAGE IMAGES (Same)
+  // -------------------------------
+  document.getElementById('submitImagesBtn').addEventListener('click', async function() {
+    const img1Name = document.getElementById('imgName1').value.trim();
+    const img2Name = document.getElementById('imgName2').value.trim();
+
+    const img1File = document.getElementById('pageImage1').files[0];
+    const img2File = document.getElementById('pageImage2').files[0];
+
+    if (!img1Name || !img2Name || !img1File || !img2File) {
+      alert("Please fill all fields and select images!");
+      return;
+    }
+
+    try {
+      // -------- IMAGE 1 ----------
+      const reader1 = new FileReader();
+      reader1.onload = async function(e) {
+        const base64Image1 = e.target.result;
+
+        await db.ref(`images/image1`).set({
+          name: img1Name,
+          photo: base64Image1
+        });
+      };
+      reader1.readAsDataURL(img1File);
+
+      // -------- IMAGE 2 ----------
+      const reader2 = new FileReader();
+      reader2.onload = async function(e) {
+        const base64Image2 = e.target.result;
+
+        await db.ref(`images/image2`).set({
+          name: img2Name,
+          photo: base64Image2
+        });
+      };
+      reader2.readAsDataURL(img2File);
+
+      alert("Images saved successfully!");
+
+    } catch (error) {
+      alert("Error: " + error);
+    }
+  });
+
+  // -------------------------------
+  // Customers page redirect
+  // -------------------------------
+  function openCustomers() {
+    window.location.href = 'customers.html';
+  }
+</script>
+
+</body>
+</html>

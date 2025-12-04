@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management</title>
+
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+    h1 { text-align: center; }
+
+    .form-container {
+      max-width: 850px; margin: auto; background: #fff;
+      padding: 20px; border-radius: 8px; box-shadow: 0 0 10px #ccc;
+    }
+
+    input, button {
+      padding: 8px; margin: 5px; border-radius: 4px; border: 1px solid #aaa;
+    }
+
+    button { cursor: pointer; color: #fff; border: none; }
+    .add-btn { background: #007bff; }
+    .update-btn { background: #28a745; }
+    .delete-btn { background: #ff3b3b; }
+    .search-btn { background: #6c757d; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #fff; }
+    th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+    th { background: #222; color: #fff; }
+
+    #searchInput {
+      width: 73%; padding: 8px; 
+      border: 1px solid #aaa; border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>User Management (Admin Panel)</h1>
+
+  <div class="form-container">
+    <h2>Add New User</h2>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <input type="text" id="course" placeholder="Course">
+    <input type="text" id="address" placeholder="Address">
+
+    <button class="add-btn" onclick="addUser()">Add User</button>
+
+    <br><br>
+
+    <!-- SEARCH BOX + SUBMIT BUTTON -->
+    <input type="text" id="searchInput" placeholder="Enter Email to Search">
+    <button class="search-btn" onclick="submitSearch()">Search</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Password</th>
+        <th>Course</th>
+        <th>Address</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody id="userTable"></tbody>
+  </table>
+
+  <script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkuMWasIvdmC-4g7g7XlmRlYxO4y8xU4Q",
+      authDomain: "head-phones-6d931.firebaseapp.com",
+      databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "head-phones-6d931",
+      storageBucket: "head-phones-6d931.appspot.com",
+      messagingSenderId: "231987087613",
+      appId: "1:231987087613:web:8894ed29bade63e64f4811"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let allUsers = {};
+
+    // ---------------- ADD USER ----------------
+    window.addUser = function () {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const course = document.getElementById("course").value;
+      const address = document.getElementById("address").value;
+
+      if (!name || !email || !password) {
+        alert("Name, Email & Password are required");
+        return;
+      }
+
+      const id = email.replace(/[@.]/g, "_");
+
+      set(ref(db, "users/" + id), {     // CHANGED TO users
+        name, email, password, course, address
+      })
+      .then(() => {
+        alert("User Added!");
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("password").value = "";
+        document.getElementById("course").value = "";
+        document.getElementById("address").value = "";
+      })
+      .catch(err => alert(err));
+    };
+
+    // ---------------- LOAD USERS ----------------
+    function loadUsers() {
+      const table = document.getElementById("userTable");
+
+      onValue(ref(db, "users"), snapshot => {    // CHANGED TO users
+        table.innerHTML = "";
+        allUsers = {};
+
+        if (!snapshot.exists()) {
+          table.innerHTML = "<tr><td colspan='6'>No users found</td></tr>";
+          return;
+        }
+
+        snapshot.forEach(child => {
+          const id = child.key;
+          const data = child.val();
+          allUsers[id] = data;
+          addRow(id, data);
+        });
+      });
+    }
+
+    // ---------------- CREATE TABLE ROW ----------------
+    function addRow(id, data) {
+      const table = document.getElementById("userTable");
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td><input id="name_${id}" value="${data.name}"></td>
+        <td><input id="email_${id}" value="${data.email}" disabled></td>
+        <td><input id="password_${id}" value="${data.password}"></td>
+        <td><input id="course_${id}" value="${data.course}"></td>
+        <td><input id="address_${id}" value="${data.address}"></td>
+
+        <td>
+          <button class="update-btn" onclick="updateUser('${id}')">Update</button>
+          <button class="delete-btn" onclick="deleteUser('${id}')">Delete</button>
+        </td>
+      `;
+
+      table.appendChild(row);
+    }
+
+    // ---------------- UPDATE USER ----------------
+    window.updateUser = function (id) {
+      const name = document.getElementById(`name_${id}`).value;
+      const password = document.getElementById(`password_${id}`).value;
+      const course = document.getElementById(`course_${id}`).value;
+      const address = document.getElementById(`address_${id}`).value;
+
+      update(ref(db, "users/" + id), {   // CHANGED TO users
+        name, password, course, address
+      })
+      .then(() => alert("Updated Successfully!"))
+      .catch(err => alert(err));
+    };
+
+    // ---------------- DELETE USER ----------------
+    window.deleteUser = function (id) {
+      if (!confirm("Are you sure you want to delete this user?")) return;
+
+      remove(ref(db, "users/" + id))      // CHANGED TO users
+        .then(() => alert("Deleted Successfully!"))
+        .catch(err => alert(err));
+    };
+
+    // ---------------- SEARCH USER BY EMAIL ----------------
+    window.submitSearch = function () {
+      const searchEmail = document.getElementById("searchInput").value.toLowerCase();
+      const table = document.getElementById("userTable");
+      table.innerHTML = "";
+
+      if (!searchEmail) {
+        table.innerHTML = "<tr><td colspan='6'>Please enter an email to search</td></tr>";
+        return;
+      }
+
+      const id = searchEmail.replace(/[@.]/g, "_");
+      const data = allUsers[id];
+
+      if (data) {
+        addRow(id, data);
+      } else {
+        table.innerHTML = "<tr><td colspan='6'>No user found</td></tr>";
+      }
+    };
+
+    // START FETCHING USERS
+    loadUsers();
+  </script>
+
+</body>
+</html>

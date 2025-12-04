@@ -1,0 +1,178 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadmap Editor</title>
+
+    <style>
+        body {
+            font-family: Poppins, sans-serif;
+            background: #f4f5f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #4e73df;
+            color: white;
+            font-size: 17px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #3b5bcc;
+        }
+
+        .success {
+            padding: 12px;
+            background: #d4ffd4;
+            border: 1px solid #4CAF50;
+            color: #2d7a2d;
+            margin-top: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .error {
+            padding: 12px;
+            background: #ffd4d4;
+            border: 1px solid #ff2f2f;
+            color: #9e1c1c;
+            margin-top: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Roadmap Editor (Tech + Communication)</h2>
+
+    <label>Tech (8 lines):</label>
+    <textarea id="tech"></textarea>
+
+    <label>Communication (8 lines):</label>
+    <textarea id="communication"></textarea>
+
+    <button onclick="updateRoadmap()">Update Roadmap</button>
+
+    <div id="msg"></div>
+</div>
+
+
+<!-- Firebase Scripts -->
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+<script>
+    // ---------------------------
+    // 🔥 Firebase Configuration (REGION FIXED)
+    // ---------------------------
+    const firebaseConfig = {
+        apiKey: "AIzaSyC2YfDTryFsKPf1xIk7r7zbafgLFtKW9iQ",
+        authDomain: "head-phones-6d931.firebaseapp.com",
+
+        // FIXED REGION URL
+        databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+        projectId: "head-phones-6d931",
+        storageBucket: "head-phones-6d931.appspot.com",
+        messagingSenderId: "1023410427948",
+        appId: "1:1023410427948:web:bfae3ae626a1f80cdbc9d4"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // -----------------------------------------
+    // 📌 Fetch existing roadmap data from Firebase
+    // -----------------------------------------
+    function loadRoadmap() {
+        db.ref("sections").once("value")
+            .then(snapshot => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+
+                    document.getElementById("tech").value = data.tech || "";
+                    document.getElementById("communication").value = data.communication || "";
+                }
+            })
+            .catch(err => {
+                document.getElementById("msg").innerHTML =
+                    `<div class="error">Error loading roadmap!</div>`;
+            });
+    }
+
+    loadRoadmap(); // Call fetch on page load
+
+
+    // -------------------------------------------------
+    // 📌 Update roadmap (tech + communication)
+    // -------------------------------------------------
+    function updateRoadmap() {
+        const tech = document.getElementById("tech").value.trim();
+        const communication = document.getElementById("communication").value.trim();
+
+        if (!tech || !communication) {
+            document.getElementById("msg").innerHTML =
+                `<div class="error">Both fields are required!</div>`;
+            return;
+        }
+
+        db.ref("sections").update({
+            tech: tech,
+            communication: communication
+        })
+        .then(() => {
+            document.getElementById("msg").innerHTML =
+                `<div class="success">Roadmap Updated Successfully!</div>`;
+        })
+        .catch(() => {
+            document.getElementById("msg").innerHTML =
+                `<div class="error">Failed to update roadmap!</div>`;
+        });
+    }
+
+</script>
+
+</body>
+</html>

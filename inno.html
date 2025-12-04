@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Innotech - Professional Tech Company</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f4f4; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: #0c1b33; color: #fff; }
+    header h1 { margin: 0; }
+    .nav-buttons a { color: #fff; text-decoration: none; margin-left: 20px; font-size: 18px; }
+    .hero { padding: 80px 20px; text-align: center; background: #112244; color: white; }
+    .hero h2 { font-size: 40px; margin-bottom: 10px; }
+    .about { padding: 60px 20px; text-align: center; background: white; }
+    .owners { display: flex; justify-content: center; gap: 40px; padding: 40px; background: #e8e8e8; flex-wrap: wrap; }
+    .owner-card { text-align: center; cursor: pointer; }
+    .owner-photo { width: 140px; height: 140px; background: #ccc; border-radius: 50%; margin: auto; background-size: cover; background-position: center; }
+    footer { padding: 20px; text-align: center; background: #0c1b33; color: #fff; margin-top: 40px; }
+    button.admin-btn { margin-top: 20px; padding: 10px 20px; background: #0c1b33; color: white; border: none; cursor: pointer; font-size: 18px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Innotech</h1>
+  <div class="nav-buttons">
+    <a href="#">Login</a>
+    <a href="#">Signup</a>
+  </div>
+</header>
+
+<section class="hero">
+  <h2>Welcome to Innotech</h2>
+  <p>A Professional Tech-Education Company Helping Students Learn Coding, AI & Technology</p>
+</section>
+
+<section class="about">
+  <h2>About Our Company</h2>
+  <p>
+    Innotech is an innovative education technology company providing high-quality coding training, AI learning, and
+    technology skills to students. Our mission is to make every learner industry-ready with real-world projects,
+    professional mentorship, and a strong technical foundation. Our programs include website development, Python,
+    Java, cloud computing, machine learning, and much more.
+  </p>
+</section>
+
+<section class="owners">
+
+  <!-- Owner 1 -->
+  <div class="owner-card" onclick="openOwner(1)">
+    <div id="owner1Photo" class="owner-photo"></div>
+    <h3 id="owner1Name">Owner 1</h3>
+    <p id="owner1Position">Position</p>
+  </div>
+
+  <!-- Owner 2 -->
+  <div class="owner-card" onclick="openOwner(2)">
+    <div id="owner2Photo" class="owner-photo"></div>
+    <h3 id="owner2Name">Owner 2</h3>
+    <p id="owner2Position">Position</p>
+  </div>
+
+  <!-- Owner 3 -->
+  <div class="owner-card" onclick="openOwner(3)">
+    <div id="owner3Photo" class="owner-photo"></div>
+    <h3 id="owner3Name">Owner 3</h3>
+    <p id="owner3Position">Position</p>
+  </div>
+
+</section>
+
+<div style="text-align:center;">
+  <button class="admin-btn" onclick="goAdmin()">Admin Panel</button>
+</div>
+
+<footer>
+  <p>© 2025 Innotech. All Rights Reserved.</p>
+</footer>
+
+
+<script>
+// ---------------------------
+// Firebase Configuration
+// ---------------------------
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "head-phones-6d931.firebaseapp.com",
+  databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "head-phones-6d931",
+  storageBucket: "head-phones-6d931.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ---------------------------
+// Open Owner Page
+// ---------------------------
+function openOwner(id) {
+  window.location.href = "owner" + id + ".html";
+}
+
+function goAdmin() {
+  window.location.href = "admin.html";
+}
+
+// ---------------------------
+// Fetch Owner Details
+// ---------------------------
+function loadOwner(id) {
+  db.ref("founders/founder" + id).once("value").then((snapshot) => {
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+
+      // Name
+      document.getElementById(`owner${id}Name`).textContent =
+        data.name || "Owner " + id;
+
+      // Position
+      document.getElementById(`owner${id}Position`).textContent =
+        data.position || "Position";
+
+      // Photo
+      const photoDiv = document.getElementById(`owner${id}Photo`);
+      if (data.photo) {
+        photoDiv.style.backgroundImage = `url('${data.photo}')`;
+      }
+    }
+  });
+}
+
+// Load all 3 owners
+loadOwner(1);
+loadOwner(2);
+loadOwner(3);
+
+</script>
+
+</body>
+</html>

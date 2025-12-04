@@ -1,0 +1,173 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Innotech AI Teachers</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0b2342;
+    --accent1:#66a9ff;
+    --accent2:#63d1ff;
+    --muted:#6b7a89;
+    --card:#fff;
+    --soft:#f4f7ff;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:#0b2b4a;line-height:1.6;background:#f6f8fd;}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;background:var(--bg);color:#fff;position:sticky;top:0;z-index:50;}
+  header .logo{font-weight:800;font-size:20px;}
+  nav a{color:#fff;margin-left:18px;text-decoration:none;font-weight:600;}
+  .cta-btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#022637;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none;}
+  
+  .hero{display:flex;flex-wrap:wrap;padding:60px 5%;background:linear-gradient(180deg,#0f2b4f 0%,#0b2342 100%);color:#fff;align-items:center;gap:30px;}
+  .hero-left{flex:1;min-width:300px;}
+  .hero-left h1{font-size:36px;margin:0 0 12px;}
+  .hero-left p{font-size:16px;color:rgba(235,249,255,.95);}
+  .hero-left .actions{margin-top:20px;}
+  .hero-left .actions a{margin-right:12px;}
+  .hero-right{flex:1;min-width:300px;display:flex;flex-direction:column;gap:20px;align-items:center;}
+
+  .avatar-media{width:100%;height:300px;border-radius:10px;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:700;}
+  .avatar-overlay{background:linear-gradient(180deg,transparent,rgba(2,20,40,.45));padding:6px;border-radius:8px;}
+
+  .section{padding:50px 5%;background:#fff;margin-top:30px;border-radius:12px;box-shadow:0 5px 30px rgba(0,0,0,0.05);}
+  .section h2{font-size:28px;margin-bottom:16px;color:#0b2342;}
+  .section p{margin-bottom:12px;color:#6b7a89;font-size:15px;line-height:1.5;}
+
+  footer{padding:28px 5%;text-align:center;color:#6b7a89;background:#f7fbff;margin-top:40px;}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">INNOTECH AI</div>
+  <nav>
+    <a href="home1.html">Home</a>
+    <a href="about1.html">How it Works</a>
+    <a href="roadmap.html">Road Map</a>
+    <a href="adminPanel.html" class="cta-btn">Dashboard</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-left">
+      <h1>3D AI Teachers — Tech & Communication</h1>
+      <p>Human-like AI teachers that speak naturally, teach step by step, show emotions, and interact like a real mentor.</p>
+      <div class="actions">
+        <a class="cta-btn" href="#tech">Tech Teacher</a>
+        <a class="cta-btn" href="#communication">Communication Teacher</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div id="avatarPreview" class="avatar-media">
+        <div class="avatar-overlay">Live AI Avatar Preview</div>
+      </div>
+      <img id="robotImage" style="width:100%;max-width:500px;border-radius:10px;box-shadow:0 14px 40px rgba(2,16,35,0.18);" alt="AI Robot Teacher">
+    </div>
+  </section>
+
+  <!-- TECH SECTION -->
+  <section id="tech" class="section">
+    <h2>Tech AI Teacher</h2>
+    <div id="techContent"></div>
+  </section>
+
+  <!-- COMMUNICATION SECTION -->
+  <section id="communication" class="section">
+    <h2>Communication AI Teacher</h2>
+    <div id="commContent"></div>
+  </section>
+</main>
+
+<footer>
+  © <span id="yr"></span> Innotech AI • All rights reserved
+</footer>
+
+<!-- Firebase Scripts -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+const firebaseConfig = {
+    apiKey: "AIzaSyC2YfDTryFsKPf1xIk7r7zbafgLFtKW9iQ",
+    authDomain: "head-phones-6d931.firebaseapp.com",
+    databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "head-phones-6d931",
+    storageBucket: "head-phones-6d931.appspot.com",
+    messagingSenderId: "1023410427948",
+    appId: "1:1023410427948:web:bfae3ae626a1f80cdbc9d4"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const avatarPreview = document.getElementById("avatarPreview");
+const robotImage = document.getElementById("robotImage");
+
+const defaultAvatar = "https://img.freepik.com/premium-photo/teacher-classroom-image-generated-ai_644690-12724.jpg";
+const defaultRobot  = "https://img.freepik.com/premium-photo/ai-robot-teachers-future-classrooms-glimpse-into-educations-technological-advancement_330424-440.jpg?w=2000";
+
+const techContainer = document.getElementById("techContent");
+const commContainer = document.getElementById("commContent");
+
+/* -------------------------
+   FETCH IMAGES
+-------------------------- */
+db.ref("images").once("value").then(snapshot => {
+    const data = snapshot.val() || {};
+    avatarPreview.style.backgroundImage = `url('${data.image1?.photo || defaultAvatar}')`;
+    robotImage.src = data.image2?.photo || defaultRobot;
+});
+
+/* -------------------------
+   FETCH ROADMAP SECTIONS
+-------------------------- */
+db.ref("sections").once("value").then(snapshot => {
+
+    let data = snapshot.val() || {};
+
+    // ------- TECH TEXT -------
+    let techText = data.tech || `
+      Learn Java from scratch.
+      Python programming fundamentals.
+      Data Structures explained.
+      Machine Learning basics.
+      Cloud computing intro.
+      Android development.
+      SQL backend integration.
+      Full-stack development.
+    `;
+
+    let techLines = techText.split("\n").map(line => line.trim()).filter(line => line.length > 0);
+    techContainer.innerHTML = techLines.map(line => `<p>${line}</p>`).join("");
+
+
+    // ------- COMMUNICATION TEXT -------
+    let commText = data.communication || `
+      Personalized English sessions.
+      Vocabulary improvement.
+      Real-life speaking practice.
+      Interview preparation.
+      Public speaking skills.
+      Pronunciation training.
+      Role-play conversations.
+      Progress feedback.
+    `;
+
+    let commLines = commText.split("\n").map(line => line.trim()).filter(line => line.length > 0);
+    commContainer.innerHTML = commLines.map(line => `<p>${line}</p>`).join("");
+
+});
+</script>
+
+</body>
+</html>

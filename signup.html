@@ -1,0 +1,156 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In / Sign Up - Innotech</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    .container { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); width: 350px; }
+    h2 { text-align: center; color: #0c1b33; }
+    input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; }
+    button { width: 100%; padding: 12px; background: #0c1b33; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #153055; }
+    .toggle { text-align: center; margin-top: 10px; cursor: pointer; color: #0c1b33; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2 id="formTitle">Sign Up</h2>
+
+  <input type="email" id="email" placeholder="Gmail" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="text" id="course" placeholder="Course">
+  <input type="text" id="address" placeholder="Address">
+
+  <button id="submitBtn">Submit</button>
+
+  <div class="toggle" id="toggleForm">Already have an account? Login</div>
+</div>
+
+<script>
+  // =========================
+  // Firebase Config
+  // =========================
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "head-phones-6d931.firebaseapp.com",
+    databaseURL: "https://head-phones-6d931-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "head-phones-6d931",
+    storageBucket: "head-phones-6d931.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let isLogin = false;
+
+  const formTitle = document.getElementById('formTitle');
+  const toggleForm = document.getElementById('toggleForm');
+  const submitBtn = document.getElementById('submitBtn');
+
+  // =========================
+  // Toggle Form Login <-> Signup
+  // =========================
+  toggleForm.addEventListener('click', () => {
+    isLogin = !isLogin;
+    if (isLogin) {
+      formTitle.textContent = "Login";
+      submitBtn.textContent = "Login";
+      toggleForm.textContent = "Don't have an account? Sign Up";
+
+      document.getElementById('name').style.display = "none";
+      document.getElementById('course').style.display = "none";
+      document.getElementById('address').style.display = "none";
+
+    } else {
+      formTitle.textContent = "Sign Up";
+      submitBtn.textContent = "Submit";
+      toggleForm.textContent = "Already have an account? Login";
+
+      document.getElementById('name').style.display = "block";
+      document.getElementById('course').style.display = "block";
+      document.getElementById('address').style.display = "block";
+    }
+  });
+
+  // =========================
+  // Login / Sign Up Function
+  // =========================
+  submitBtn.addEventListener('click', async () => {
+
+    let email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const name = document.getElementById('name').value.trim();
+    const course = document.getElementById('course').value.trim();
+    const address = document.getElementById('address').value.trim();
+
+    if(!email || !password){
+      alert("Email and Password are required!");
+      return;
+    }
+
+    // Convert email key for Firebase
+    const emailKey = email.replace(/\./g, ",");
+
+    // =========================
+    // LOGIN
+    // =========================
+    if (isLogin) {
+      db.ref("users/" + emailKey).get().then(snapshot => {
+        if(snapshot.exists()) {
+          let data = snapshot.val();
+
+          if(data.password === password){
+            alert("Login successful!");
+            window.location.href = "home1.html";
+          } else {
+            alert("Incorrect Password!");
+          }
+        } else {
+          alert("Email not found!");
+        }
+      });
+
+    } 
+    // =========================
+    // SIGNUP
+    // =========================
+    else {
+
+      if (!name || !course || !address) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      // Check email duplicate
+      db.ref("users/" + emailKey).get().then(snapshot => {
+        if(snapshot.exists()){
+          alert("Email already exists, try another Gmail!");
+        } else {
+
+          db.ref("users/" + emailKey).set({
+            email: email,
+            name: name,
+            course: course,
+            address: address,
+            password: password
+          }).then(() => {
+            alert("Sign Up Successful!");
+          });
+        }
+      });
+    }
+  });
+
+</script>
+</body>
+</html>
